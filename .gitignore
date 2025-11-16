@@ -2,3 +2,11 @@
 *.json
 *.parquet
 notebooks/
+
+data/raw/*
+data/staging/*
+logs/*
+
+!data/raw/.gitkeep
+!data/staging/.gitkeep
+!logs/.gitkeep
