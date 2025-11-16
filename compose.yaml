@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  airflow:
+    image: apache/airflow:3.1.2
+    container_name: airflow
+    environment:
+      - PYTHONPATH=/opt/airflow
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      - AIRFLOW__CORE__SIMPLE_AUTH_MANAGER=admin:admin
+      - AIRFLOW__API__EXPOSE_CONFIG=True
+    volumes:
+      - ./data:/opt/airflow/data
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+      - ./scripts:/opt/airflow/scripts
+    ports:
+      - "8080:8080"
+    entrypoint: /bin/bash
+    command: >
+      -c "
+      airflow db migrate &&
+      airflow dags reserialize &&
+      airflow scheduler &
+      airflow api-server
+      "
+
+  python:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: python
+    depends_on:
+      - postgres
+    volumes:
+      - ./scripts:/app
+    working_dir: /app
+    command: tail -f /dev/null
+
+volumes:
+  postgres_data:

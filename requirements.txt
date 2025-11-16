@@ -1,0 +1,8 @@
+beautifulsoup4
+requests
+pandas
+ipykernel
+pyarrow
+sqlalchemy
+psycopg2-binary
+apache-airflow
